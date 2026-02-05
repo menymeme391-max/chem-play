@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chem Play - عالم أبطال الكيمياء</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ffffff 100%);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .card-back {
+            transform: rotateY(180deg);
+            background-color: #f8fafc;
+        }
+        .card-front {
+            background-color: #3b82f6;
+            color: white;
+            font-size: 2rem;
+        }
+        .btn-gradient {
+            background: linear-gradient(to right, #3b82f6, #60a5fa);
+            transition: all 0.3s ease;
+        }
+        .btn-gradient:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.5);
+        }
+        .star-animate {
+            animation: bounce 0.5s ease;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.5); }
+        }
+        .hidden-section { display: none; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header -->
+    <header class="p-4 flex justify-between items-center bg-white shadow-sm sticky top-0 z-50">
+        <div class="text-2xl font-bold text-blue-600 flex items-center gap-2">
+            <span>🧪 Chem Play</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <div id="stats" class="hidden flex gap-4">
+                <span id="score-display" class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full font-bold">⭐ 0</span>
+                <span id="rank-display" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-bold">مبتدئ</span>
+            </div>
+            <button onclick="showSection('home')" class="text-sm bg-slate-100 p-2 rounded-lg">الرئيسية</button>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- HOME SECTION -->
+        <section id="home" class="text-center space-y-8 animate-in fade-in">
+            <div class="py-12 bg-white/50 rounded-3xl backdrop-blur-sm border-4 border-white shadow-xl">
+                <h1 class="text-4xl md:text-5xl font-bold text-blue-700 mb-4">أهلاً بك يا بطل الكيمياء!</h1>
+                <p class="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto px-6">
+                    هل تعتقد أن الرموز الكيميائية مملة؟ فكر مرة أخرى! في Chem Play سنحول الرموز والمعادلات إلى مغامرة ممتعة.
+                </p>
+                <div class="mt-8">
+                    <button onclick="showSection('levels')" class="btn-gradient text-white text-2xl px-12 py-4 rounded-full font-bold shadow-lg">
+                        ابدأ اللعب الآن 🚀
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-md border-b-4 border-blue-400">
+                    <div class="text-4xl mb-2">🃏</div>
+                    <h3 class="font-bold text-xl mb-2">تطابق وتذكر</h3>
+                    <p class="text-slate-500 text-sm">طابق الرموز مع أسمائها من خلال الكروت المقلوبة.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-md border-b-4 border-green-400">
+                    <div class="text-4xl mb-2">🏠</div>
+                    <h3 class="font-bold text-xl mb-2">من حياتنا</h3>
+                    <p class="text-slate-500 text-sm">تعلم كيف تدخل الكيمياء في ملح طعامك وأسلاك الكهرباء.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-md border-b-4 border-yellow-400">
+                    <div class="text-4xl mb-2">🏆</div>
+                    <h3 class="font-bold text-xl mb-2">كن عبقرياً</h3>
+                    <p class="text-slate-500 text-sm">اجمع النجوم وارفع رتبتك حتى تصل للقب عبقري الكيمياء.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- LEVELS MENU -->
+        <section id="levels" class="hidden-section animate-in slide-in-from-bottom">
+            <h2 class="text-3xl font-bold text-center mb-8">اختر تحدي اليوم</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button onclick="startMemoryGame()" class="p-6 bg-white rounded-2xl shadow hover:bg-blue-50 transition-colors border-r-8 border-blue-500 flex flex-col items-start text-right">
+                    <span class="text-2xl mb-2">🎴 المرحلة 1: الكروت المقلوبة</span>
+                    <span class="text-slate-500">طابق العنصر مع رمزه</span>
+                </button>
+                <button onclick="startQuickChoice()" class="p-6 bg-white rounded-2xl shadow hover:bg-green-50 transition-colors border-r-8 border-green-500 flex flex-col items-start text-right">
+                    <span class="text-2xl mb-2">⚡ المرحلة 2: الاختيار السريع</span>
+                    <span class="text-slate-500">تحدي السرعة والتركيز</span>
+                </button>
+                <button onclick="startBuildCompound()" class="p-6 bg-white rounded-2xl shadow hover:bg-purple-50 transition-colors border-r-8 border-purple-500 flex flex-col items-start text-right">
+                    <span class="text-2xl mb-2">🧪 المرحلة 3: كون المركب</span>
+                    <span class="text-slate-500">اجمع الأيونات لتكون مركب صح</span>
+                </button>
+                <button onclick="startWhoAmI()" class="p-6 bg-white rounded-2xl shadow hover:bg-orange-50 transition-colors border-r-8 border-orange-500 flex flex-col items-start text-right">
+                    <span class="text-2xl mb-2">🤔 المرحلة 4: مين أنا؟</span>
+                    <span class="text-slate-500">خمن العنصر من مكانه في حياتنا</span>
+                </button>
+                <button onclick="showReviewPage()" class="p-6 bg-white/70 rounded-2xl border-2 border-dashed border-blue-300 flex flex-col items-start text-right col-span-full">
+                    <span class="text-2xl mb-2">📖 صفحة المراجعة</span>
+                    <span class="text-slate-500">جدول الرموز والأمثلة الحياتية</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- GAME AREA -->
+        <section id="game-container" class="hidden-section">
+            <div class="bg-white p-6 rounded-3xl shadow-xl min-h-[400px] flex flex-col relative">
+                <button onclick="showSection('levels')" class="absolute top-4 right-4 text-slate-400 hover:text-red-500">✖ خروج</button>
+                <div id="game-content" class="mt-8 flex-grow">
+                    <!-- Game content injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- REVIEW PAGE -->
+        <section id="review" class="hidden-section">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold">دليل البطل للمراجعة</h2>
+                <button onclick="showSection('levels')" class="bg-blue-600 text-white px-4 py-2 rounded-lg">العودة للعب</button>
+            </div>
+            <div class="overflow-x-auto bg-white rounded-2xl shadow-lg">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-blue-600 text-white">
+                            <th class="p-4 border-b">العنصر / المركب</th>
+                            <th class="p-4 border-b">الرمز الكيميائي</th>
+                            <th class="p-4 border-b">مثال من حياتنا</th>
+                        </tr>
+                    </thead>
+                    <tbody id="review-body">
+                        <!-- Content via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- FINAL MESSAGE MODAL -->
+        <div id="final-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-[100] p-4">
+            <div class="bg-white max-w-lg w-full rounded-3xl p-8 text-center animate-in zoom-in duration-300">
+                <div class="text-6xl mb-4">🌟</div>
+                <h2 class="text-2xl font-bold text-blue-700 mb-4">رسالة خاصة لك من أ. إيمان سيد أحمد</h2>
+                <p class="text-slate-600 leading-relaxed mb-6">
+                    من صانع المحتوى إيمان سيد احمد إلى بطل الكيمياء، يمكن الكيمياء كانت باينة صعبة في الأول ويمكن شكّيت في نفسك ألف مرة وتعبت كتير، بس خليك واثق إننا موجودين عشان نسهل الموضوع عليك وعلينا. فخورين بك يا بطل!
+                </p>
+                <button onclick="closeFinalModal()" class="btn-gradient text-white px-8 py-3 rounded-full font-bold">استمر في الإبداع</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Data
+        const chemistryData = [
+            { name: "صوديوم", symbol: "Na", life: "ملح الطعام (NaCl)", usage: "تنظيم ضغط الدم" },
+            { name: "نحاس", symbol: "Cu", life: "أسلاك الكهرباء", usage: "توصيل الكهرباء" },
+            { name: "أكسجين", symbol: "O", life: "الهواء الجوي", usage: "التنفس" },
+            { name: "كالسيوم", symbol: "Ca", life: "الطباشير / اللبن", usage: "بناء العظام" },
+            { name: "حديد", symbol: "Fe", life: "هياكل السيارات", usage: "البناء" },
+            { name: "كلور", symbol: "Cl", life: "تعقيم المياه", usage: "النظافة" },
+            { name: "مغنيسيوم", symbol: "Mg", life: "فلاش الكاميرا", usage: "الإضاءة" },
+            { name: "كربون", symbol: "C", life: "الفحم / الماس", usage: "الطاقة" }
+        ];
+
+        const compounds = [
+            { parts: ["Na", "Cl"], result: "NaCl", name: "كلوريد الصوديوم (ملح)" },
+            { parts: ["Ca", "CO3"], result: "CaCO3", name: "كربونات الكالسيوم (الطباشير)" },
+            { parts: ["H2", "O"], result: "H2O", name: "الماء" },
+            { parts: ["Cu", "SO4"], result: "CuSO4", name: "كبريتات النحاس" }
+        ];
+
+        // State
+        let score = 0;
+        let currentRank = "مبتدئ";
+        let currentGame = null;
+
+        // Navigation
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden-section'));
+            document.getElementById(id).classList.remove('hidden-section');
+            if (id !== 'home') {
+                document.getElementById('stats').classList.remove('hidden');
+            }
+        }
+
+        function updateScore(points) {
+            score += points;
+            document.getElementById('score-display').innerText = `⭐ ${score}`;
+            document.getElementById('score-display').classList.add('star-animate');
+            setTimeout(() => {
+                document.getElementById('score-display').classList.remove('star-animate');
+            }, 500);
+
+            if (score > 100) currentRank = "عبقري";
+            else if (score > 50) currentRank = "شاطر";
+            else currentRank = "بطل";
+            document.getElementById('rank-display').innerText = currentRank;
+
+            if (score === 10 || score === 50 || score === 100) {
+                document.getElementById('final-modal').classList.remove('hidden');
+                document.getElementById('final-modal').classList.add('flex');
+            }
+        }
+
+        function closeFinalModal() {
+            document.getElementById('final-modal').classList.add('hidden');
+            document.getElementById('final-modal').classList.remove('flex');
+        }
+
+        // Memory Game
+        function startMemoryGame() {
+            showSection('game-container');
+            const content = document.getElementById('game-content');
+            content.innerHTML = `<h3 class="text-xl font-bold mb-4 text-center">طابق العنصر مع رمزه</h3><div class="grid grid-cols-4 gap-2 h-full" id="memory-grid"></div>`;
+            
+            const selected = chemistryData.slice(0, 4);
+            let cards = [];
+            selected.forEach(item => {
+                cards.push({ val: item.name, match: item.symbol, type: 'name' });
+                cards.push({ val: item.symbol, match: item.name, type: 'symbol' });
+            });
+            cards.sort(() => Math.random() - 0.5);
+
+            const grid = document.getElementById('memory-grid');
+            let flipped = [];
+            
+            cards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = "relative h-24 sm:h-32";
+                cardEl.innerHTML = `
+                    <div class="card-inner w-full h-full" id="card-${index}" onclick="handleFlip(${index})">
+                        <div class="card-front">?</div>
+                        <div class="card-back text-sm sm:text-lg font-bold p-2 text-center">${card.val}</div>
+                    </div>
+                `;
+                grid.appendChild(cardEl);
+                card.el = cardEl.querySelector('.card-inner');
+            });
+
+            window.handleFlip = (idx) => {
+                if (flipped.length < 2 && !cards[idx].el.classList.contains('flipped')) {
+                    cards[idx].el.classList.add('flipped');
+                    flipped.push(idx);
+
+                    if (flipped.length === 2) {
+                        const [a, b] = flipped;
+                        if (cards[a].match === cards[b].val) {
+                            updateScore(5);
+                            flipped = [];
+                            checkWin();
+                        } else {
+                            setTimeout(() => {
+                                cards[a].el.classList.remove('flipped');
+                                cards[b].el.classList.remove('flipped');
+                                flipped = [];
+                            }, 1000);
+                        }
+                    }
+                }
+            };
+
+            function checkWin() {
+                if (document.querySelectorAll('.flipped').length === cards.length) {
+                    setTimeout(() => {
+                        content.innerHTML = `<div class="text-center p-8"><h2 class="text-3xl mb-4">أحسنت! +20 نقطة</h2><button onclick="startMemoryGame()" class="bg-blue-600 text-white p-3 rounded-lg">العب مرة تانية</button></div>`;
+                        updateScore(20);
+                    }, 500);
+                }
+            }
+        }
+
+        // Quick Choice Game
+        function startQuickChoice() {
+            showSection('game-container');
+            const item = chemistryData[Math.floor(Math.random() * chemistryData.length)];
+            const options = [item.symbol, ...chemistryData.filter(x => x.symbol !== item.symbol).slice(0, 2).map(x => x.symbol)];
+            options.sort(() => Math.random() - 0.5);
+
+            const content = document.getElementById('game-content');
+            content.innerHTML = `
+                <div class="text-center space-y-6">
+                    <h3 class="text-2xl font-bold">ما هو رمز عنصر "${item.name}"؟</h3>
+                    <div class="flex flex-col gap-4 max-w-xs mx-auto">
+                        ${options.map(opt => `
+                            <button onclick="checkQuickChoice('${opt}', '${item.symbol}')" class="p-4 bg-slate-100 hover:bg-blue-200 rounded-xl font-bold text-xl transition-all border-2 border-transparent hover:border-blue-400">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        window.checkQuickChoice = (choice, correct) => {
+            if (choice === correct) {
+                updateScore(5);
+                startQuickChoice(); // الانتقال الفوري للدور التالي
+            } else {
+                alert("حاول مرة أخرى!");
+            }
+        };
+
+        // Build Compound Game
+        function startBuildCompound() {
+            showSection('game-container');
+            const comp = compounds[Math.floor(Math.random() * compounds.length)];
+            const content = document.getElementById('game-content');
+            content.innerHTML = `
+                <div class="text-center space-y-6">
+                    <h3 class="text-2xl font-bold">اكتب الصيغة الصحيحة للمركب الناتج من:</h3>
+                    <div class="text-4xl text-blue-600 font-bold">${comp.parts.join(' + ')}</div>
+                    <div class="mt-4">
+                        <input type="text" id="compound-input" class="p-4 border-2 border-blue-200 rounded-xl text-center text-xl w-full max-w-xs" placeholder="اكتب هنا...">
+                        <button onclick="checkCompound('${comp.result}')" class="block mx-auto mt-4 bg-purple-600 text-white px-8 py-3 rounded-xl">تحقق</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('compound-input').focus();
+        }
+
+        window.checkCompound = (correct) => {
+            const val = document.getElementById('compound-input').value.trim();
+            if (val.toLowerCase() === correct.toLowerCase()) {
+                updateScore(10);
+                startBuildCompound();
+            } else {
+                alert(`الإجابة الصحيحة هي: ${correct}`);
+                startBuildCompound();
+            }
+        };
+
+        // Who Am I Game
+        function startWhoAmI() {
+            showSection('game-container');
+            const item = chemistryData[Math.floor(Math.random() * chemistryData.length)];
+            const content = document.getElementById('game-content');
+            content.innerHTML = `
+                <div class="text-center space-y-6">
+                    <div class="text-6xl mb-4">🕵️‍♂️</div>
+                    <h3 class="text-xl font-bold">أنا عنصر استخدم في:</h3>
+                    <p class="text-2xl text-blue-600 font-bold">"${item.life}"</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        ${chemistryData.slice(0, 4).map(c => `
+                            <button onclick="checkWhoAmI('${c.name}', '${item.name}')" class="p-4 bg-slate-50 border-2 border-slate-200 rounded-xl hover:bg-orange-100 hover:border-orange-400">
+                                ${c.name} (${c.symbol})
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        window.checkWhoAmI = (choice, correct) => {
+            if (choice === correct) {
+                updateScore(10);
+                startWhoAmI();
+            } else {
+                alert("ركز يا بطل وحاول مرة تانية!");
+            }
+        };
+
+        // Review Page Logic
+        function showReviewPage() {
+            showSection('review');
+            const tbody = document.getElementById('review-body');
+            tbody.innerHTML = chemistryData.map(item => `
+                <tr class="hover:bg-blue-50">
+                    <td class="p-4 border-b font-bold">${item.name}</td>
+                    <td class="p-4 border-b text-blue-600 font-mono text-xl">${item.symbol}</td>
+                    <td class="p-4 border-b text-slate-500">${item.life}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Initial Load
+        window.onload = () => {
+            showSection('home');
+        };
+
+    </script>
+</body>
+</html>
